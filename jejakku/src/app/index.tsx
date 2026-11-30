@@ -143,13 +143,6 @@ export default function HomeScreen() {
         </Text>
       </ScrollView>
 
-      <Pressable
-        style={styles.notesButton}
-        //onPress={() => router.push('/notes')}
-      >
-        <Text style={styles.notesButtonText}>notes</Text>
-      </Pressable>
-
       <BottomNav />
     </SafeAreaView>
   );
