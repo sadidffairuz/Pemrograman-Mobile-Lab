@@ -129,21 +129,21 @@ export default function HomeScreen() {
         style={styles.button}
         onPress={() => router.push("/camera")}
       >
-        <Text style={styles.buttonText}>📷 Camera</Text>
+        <Text style={styles.buttonText}>Camera</Text>
       </Pressable>
 
       <Pressable
         style={styles.button}
         onPress={() => router.push("/location")}
       >
-        <Text style={styles.buttonText}>📍 Location / GPS</Text>
+        <Text style={styles.buttonText}>Location / GPS</Text>
       </Pressable>
 
       <Pressable
         style={styles.button}
         onPress={() => router.push("/document")}
       >
-        <Text style={styles.buttonText}>📄 Document Picker</Text>
+        <Text style={styles.buttonText}>Document Picker</Text>
       </Pressable>
     </View>
   );
