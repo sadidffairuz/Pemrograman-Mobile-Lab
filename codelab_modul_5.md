@@ -74,6 +74,8 @@ fs.writeFileSync("app.json", JSON.stringify(appConfig, null, 2));
 **6. Buat folder `app/` dan 5 file arsitektur sesuai Modul 5:**
 ```powershell
 New-Item -ItemType Directory -Force -Path "app" | Out-Null
+```
+```powershell
 New-Item -ItemType File -Force -Path "app/_layout.tsx", "app/index.tsx", "app/location.tsx", "app/document.tsx", "app/camera.tsx" | Out-Null
 ```
 
