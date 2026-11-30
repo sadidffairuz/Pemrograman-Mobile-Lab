@@ -1,6 +1,6 @@
 # Modul 5 — Native Device Access (Codelab 1–3)
 
-Panduan *setup* proyek dari nol (clean architecture) beserta *source code* lengkap untuk Praktikum Pemrograman Mobile **Modul 5: Native Device Access** menggunakan React Native, Expo Router, dan TypeScript pada **Windows 11 (PowerShell)**.
+# copy paste langsung dari tahap 1 sampai akhir
 
 ## Struktur Arsitektur Proyek
 
@@ -23,27 +23,35 @@ codelab-module-5/
 ## Tahap 1: Setup Environment & Arsitektur (PowerShell)
 
 1. Buat folder proyek baru (misalnya `codelab-module-5`), masuk ke dalam folder tersebut, klik kanan lalu pilih **Open in Terminal**.
-2. Jalankan seluruh blok perintah di bawah ini secara berurutan:
+2. Jalankan setiap sel perintah di bawah ini secara berurutan (klik tombol **Copy** pada masing-masing sel lalu tempel ke PowerShell):
 
+**1. Inisialisasi proyek Expo `blank-typescript` di folder aktif:**
 ```powershell
-# 1. Inisialisasi proyek Expo blank-typescript di folder aktif
 npx create-expo-app@latest . --template blank-typescript --yes
+```
 
-# 2. Instal Expo Router, platform web runtime, & seluruh library native Modul 5
+**2. Instal Expo Router, platform web runtime, & seluruh library native Modul 5:**
+```powershell
 npx expo install expo-router react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar react-dom react-native-web @expo/metro-runtime expo-camera expo-location expo-document-picker
+```
 
-# 3. Hapus file entry bawaan template blank yang tidak terpakai
+**3. Hapus file entry bawaan template blank yang tidak terpakai:**
+```powershell
 Remove-Item -Force -ErrorAction SilentlyContinue App.tsx, index.ts
+```
 
-# 4. Set entry point package.json ke expo-router/entry
+**4. Set entry point `package.json` ke `expo-router/entry`:**
+```powershell
 @'
 const fs = require("fs");
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 pkg.main = "expo-router/entry";
 fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
 '@ | node
+```
 
-# 5. Konfigurasi scheme dan merge permission plugins di app.json
+**5. Konfigurasi `scheme` dan merge permission plugins di `app.json`:**
+```powershell
 @'
 const fs = require("fs");
 const appConfig = JSON.parse(fs.readFileSync("app.json", "utf8"));
@@ -61,8 +69,10 @@ appConfig.expo.plugins = [
 ];
 fs.writeFileSync("app.json", JSON.stringify(appConfig, null, 2));
 '@ | node
+```
 
-# 6. Buat folder app/ dan 5 file arsitektur sesuai Modul 5
+**6. Buat folder `app/` dan 5 file arsitektur sesuai Modul 5:**
+```powershell
 New-Item -ItemType Directory -Force -Path "app" | Out-Null
 New-Item -ItemType File -Force -Path "app/_layout.tsx", "app/index.tsx", "app/location.tsx", "app/document.tsx", "app/camera.tsx" | Out-Null
 ```
@@ -466,14 +476,18 @@ const styles = StyleSheet.create({
 
 ## Tahap 3: Validasi & Menjalankan Aplikasi
 
+**1. Verifikasi kompilasi TypeScript (wajib 0 error sebelum server dinyalakan):**
 ```powershell
-# 1. Verifikasi kompilasi TypeScript (wajib 0 error sebelum server dinyalakan)
 npx tsc --noEmit
+```
 
-# 2. Jalankan server Expo dengan membersihkan cache (mencegah layar blank putih)
+**2. Jalankan server Expo dengan membersihkan cache (mencegah layar blank putih):**
+```powershell
 npx expo start -c
+```
 
-# 3. Atau jalankan langsung untuk target Expo Go di perangkat fisik
+**3. Atau jalankan langsung untuk target Expo Go di perangkat fisik:**
+```powershell
 npx expo start --go -c
 ```
 
@@ -481,22 +495,6 @@ npx expo start --go -c
 - [ ] **Location / GPS**: Halaman awal tidak menampilkan koordinat (`null`), menolak izin memunculkan *alert* tanpa *crash*, dan menyetujui izin menampilkan `Latitude`, `Longitude`, serta `Accuracy`.
 - [ ] **Document Picker**: Memilih file menampilkan `Nama File`, `Ukuran` (bytes), `MIME Type`, dan `URI`; membatalkan pemilihan (*Cancel*) tidak menimbulkan *error*.
 - [ ] **Camera**: Permintaan izin kamera berjalan normal, *preview* kamera tampil penuh (`flex: 1`), dan tombol **Ganti Kamera** dapat menukar lensa depan dan belakang berulang kali.
-
-### Panduan Troubleshooting Layar Blank Putih
-1. **File Kosong / Belum Terisi**: Pastikan kelima file (`_layout.tsx`, `index.tsx`, `location.tsx`, `document.tsx`, `camera.tsx`) telah terisi penuh sebelum menjalankan `npx expo start`. Jangan biarkan ada file berukuran 0-byte.
-2. **Cache Metro Bundler**: Gunakan flag `-c` (`npx expo start -c`) agar Metro mereset cache rute lama dan memuat arsitektur `expo-router/entry` secara segar.
-3. **Dependensi Web**: Jika melakukan preview pada browser (Web), pastikan paket `react-dom`, `react-native-web`, dan `@expo/metro-runtime` sudah terpasang.
-
----
-
-## Referensi Codelab Modul 5
-
-| Bagian Modul | File Target | Library Utama | Cakupan Halaman PDF | Fokus Implementasi & Validasi |
-| :--- | :--- | :--- | :--- | :--- |
-| **CODELAB-1** | `app/location.tsx` | `expo-location` | Halaman 7–24 (Codelab di hal. 18) | Meminta izin lokasi foreground, mengambil koordinat (latitude, longitude, accuracy), serta menangani state null dan penolakan izin. |
-| **CODELAB-2** | `app/document.tsx` | `expo-document-picker` | Halaman 24–35 (Codelab di hal. 28) | Membuka system file picker (tanpa runtime permission), membedakan Success vs Canceled Result, dan menampilkan name, size, mimeType, serta uri. |
-| **CODELAB-3** | `app/camera.tsx` | `expo-camera` | Halaman 35–44 (Codelab di hal. 41) | Mengelola izin via hook useCameraPermissions(), menampilkan live preview layar penuh (flex: 1), dan menambahkan tombol switch kamera depan/belakang. |
-
 
 ### Panduan Troubleshooting Layar Blank Putih
 1. **File Kosong / Belum Terisi**: Pastikan kelima file (`_layout.tsx`, `index.tsx`, `location.tsx`, `document.tsx`, `camera.tsx`) telah terisi penuh sebelum menjalankan `npx expo start`. Jangan biarkan ada file berukuran 0-byte.
