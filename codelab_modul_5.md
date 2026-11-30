@@ -2,24 +2,6 @@
 
 # copy paste langsung dari tahap 1 sampai akhir
 
-## Struktur Arsitektur Proyek
-
-```text
-codelab-module-5/
-├── app/
-│   ├── _layout.tsx    # Konfigurasi Stack Navigation
-│   ├── index.tsx      # Halaman Utama (Home Screen)
-│   ├── location.tsx   # Codelab 1: Location / GPS
-│   ├── document.tsx   # Codelab 2: Document Picker
-│   └── camera.tsx     # Codelab 3: Camera & Switch Camera
-├── assets/
-├── app.json
-├── package.json
-└── tsconfig.json
-```
-
----
-
 ## Tahap 1: Setup Environment & Arsitektur (PowerShell)
 
 1. Buat folder proyek baru (misalnya `codelab-module-5`), masuk ke dalam folder tersebut, klik kanan lalu pilih **Open in Terminal**.
