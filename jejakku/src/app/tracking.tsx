@@ -1,3 +1,8 @@
+/**
+ * Halaman Pelacakan Perjalanan Otomatis (`/tracking`).
+ * Menggabungkan pelacakan GPS berkelanjutan (`useJourneyTracking` / `expo-location`)
+ * dengan pemantauan status baterai real-time (`useBatteryStatus` / `expo-battery`).
+ */
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -15,6 +20,7 @@ import { useBatteryStatus } from '../hooks/useBatteryStatus';
 import { useJourneyTracking } from '../hooks/useJourneyTracking';
 import { getActiveJourney } from '../services/databaseService';
 
+/** Komponen utama layar rekam perjalanan otomatis & indikator baterai. */
 export default function TrackingScreen() {
   const router = useRouter();
   const { isTracking, lastCoordinates, message, start, stop } =
@@ -23,6 +29,7 @@ export default function TrackingScreen() {
     useBatteryStatus();
   const [existingSession, setExistingSession] = useState(false);
 
+  // Tentukan ikon, warna, dan teks status berdasarkan kondisi baterai saat ini
   const batteryIconName = isCharging
     ? 'battery-charging'
     : isLowBattery
@@ -41,6 +48,7 @@ export default function TrackingScreen() {
       .catch(() => undefined);
   }, []);
 
+  /** Memulai sesi pelacakan GPS baru dan menangani error jika izin ditolak. */
   const begin = async () => {
     try {
       await start();
@@ -52,6 +60,7 @@ export default function TrackingScreen() {
       );
     }
   };
+  /** Mengakhiri sesi pelacakan aktif dan menutup perjalanan di database lokal. */
   const end = async () => {
     await stop();
     setExistingSession(false);
@@ -107,6 +116,7 @@ export default function TrackingScreen() {
             </Pressable>
           )}
         </View>
+        {/* Kartu status baterai perangkat real-time (expo-battery) */}
         <View style={styles.batteryCard}>
           <View style={styles.batteryHeader}>
             <View
