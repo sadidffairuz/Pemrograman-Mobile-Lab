@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { colors } from '../constants/colors';
+import { useBatteryStatus } from '../hooks/useBatteryStatus';
 import { useJourneyTracking } from '../hooks/useJourneyTracking';
 import { getActiveJourney } from '../services/databaseService';
 
@@ -18,7 +19,22 @@ export default function TrackingScreen() {
   const router = useRouter();
   const { isTracking, lastCoordinates, message, start, stop } =
     useJourneyTracking();
+  const { levelPercent, isCharging, lowPowerMode, isLowBattery } =
+    useBatteryStatus();
   const [existingSession, setExistingSession] = useState(false);
+
+  const batteryIconName = isCharging
+    ? 'battery-charging'
+    : isLowBattery
+      ? 'battery-dead'
+      : 'battery-half';
+  const batteryColor =
+    isLowBattery || lowPowerMode ? colors.danger : colors.primary;
+  const batteryStatusText = isCharging
+    ? 'Sedang mengisi daya'
+    : lowPowerMode
+      ? 'Mode hemat daya aktif'
+      : 'Daya siap untuk pelacakan';
   useEffect(() => {
     getActiveJourney()
       .then((journey) => setExistingSession(!!journey))
@@ -89,6 +105,30 @@ export default function TrackingScreen() {
               <Ionicons name="play-circle" size={19} color="#fff" />
               <Text style={styles.buttonText}>Mulai Perjalanan</Text>
             </Pressable>
+          )}
+        </View>
+        <View style={styles.batteryCard}>
+          <View style={styles.batteryHeader}>
+            <View
+              style={[
+                styles.batteryIcon,
+                (isLowBattery || lowPowerMode) && styles.batteryIconWarn,
+              ]}
+            >
+              <Ionicons name={batteryIconName} size={20} color={batteryColor} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.batteryTitle}>
+                Baterai Perangkat:{' '}
+                {levelPercent !== null ? `${levelPercent}%` : 'Tidak tersedia'}
+              </Text>
+              <Text style={styles.batterySubtitle}>{batteryStatusText}</Text>
+            </View>
+          </View>
+          {(isLowBattery || lowPowerMode) && (
+            <Text style={styles.batteryWarnText}>
+              Baterai rendah atau mode hemat daya dapat membatasi pembaruan GPS.
+            </Text>
           )}
         </View>
         {existingSession && !isTracking && (
@@ -216,6 +256,46 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: { color: '#fff', fontWeight: '800' },
+  batteryCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 18,
+    padding: 15,
+    marginTop: 15,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  batteryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  batteryIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#E7EDE2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  batteryIconWarn: {
+    backgroundColor: '#F9E5E2',
+  },
+  batteryTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  batterySubtitle: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  batteryWarnText: {
+    fontSize: 11,
+    lineHeight: 16,
+    color: colors.danger,
+    marginTop: 10,
+  },
   warning: {
     backgroundColor: '#FFF2DC',
     borderRadius: 14,
