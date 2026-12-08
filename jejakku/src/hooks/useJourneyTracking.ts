@@ -1,3 +1,8 @@
+/**
+ * Custom hook untuk mengelola siklus hidup pelacakan perjalanan otomatis:
+ * memulai/mengakhiri sesi di SQLite, menyaring noise GPS, dan melakukan
+ * reverse geocoding berkala ke OpenStreetMap Nominatim.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LocationSubscription } from 'expo-location';
 import type { Coordinates } from '../types/location';
@@ -12,10 +17,14 @@ import { watchCoordinates } from '../services/gpsService';
 import { reverseGeocode } from '../services/nominatimService';
 import { distanceInMeters } from '../services/trackingService';
 
+// Ambang batas penyaringan titik GPS agar database lokal dan kuota Nominatim tetap hemat
 const MIN_TRACK_POINT_METERS = 20;
 const MIN_GEOCODE_METERS = 250;
 const MIN_GEOCODE_INTERVAL_MS = 120_000;
 
+/**
+ * Mengelola state dan aksi pelacakan perjalanan otomatis (`start` & `stop`).
+ */
 export function useJourneyTracking() {
   const [journeyId, setJourneyId] = useState<number | null>(null);
   const [isTracking, setIsTracking] = useState(false);
@@ -39,6 +48,7 @@ export function useJourneyTracking() {
           );
       })
       .catch(() => undefined);
+    // Cleanup saat komponen dilepas: hentikan GPS listener dan tutup sesi aktif
     return () => {
       subscription.current?.remove();
       const activeId = journeyIdRef.current;
@@ -65,8 +75,10 @@ export function useJourneyTracking() {
       subscription.current = await watchCoordinates(
         async (coordinates) => {
           setLastCoordinates(coordinates);
+          // Abaikan titik GPS dengan akurasi buruk (> 100 meter)
           if (coordinates.accuracy != null && coordinates.accuracy > 100)
             return;
+          // Simpan ke track_points hanya jika perpindahan sudah >= 20 meter
           if (
             lastPoint.current &&
             distanceInMeters(lastPoint.current, coordinates) <
@@ -76,6 +88,7 @@ export function useJourneyTracking() {
           lastPoint.current = coordinates;
           try {
             await saveTrackPoint(id, coordinates);
+            // Reverse geocode otomatis hanya dijalankan tiap jarak >= 250 m & jeda >= 2 menit
             const movedEnough =
               !lastGeocodedPoint.current ||
               distanceInMeters(lastGeocodedPoint.current, coordinates) >=
