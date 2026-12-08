@@ -1,3 +1,8 @@
+/**
+ * Halaman Pencatatan Lokasi Manual (`/record`).
+ * Mengambil koordinat GPS perangkat (`expo-location`), mengonversinya menjadi
+ * alamat melalui OpenStreetMap Nominatim, dan menyimpannya ke SQLite lokal.
+ */
 import { useState } from 'react';
 import {
   Alert,
@@ -18,6 +23,7 @@ import { reverseGeocode } from '../services/nominatimService';
 import { saveLocation } from '../services/databaseService';
 import type { PlaceInfo } from '../types/location';
 
+/** Komponen utama layar pencatatan lokasi manual. */
 export default function RecordScreen() {
   const router = useRouter();
   const [place, setPlace] = useState<PlaceInfo | null>(null);
@@ -26,6 +32,7 @@ export default function RecordScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  /** Meminta izin & koordinat GPS, lalu mencari nama alamatnya via Nominatim. */
   const locate = async () => {
     setLoading(true);
     setError('');
@@ -44,6 +51,7 @@ export default function RecordScreen() {
     }
   };
 
+  /** Menyimpan hasil lokasi dan catatan pribadi ke database SQLite lokal. */
   const save = async () => {
     if (!place) return;
     setSaving(true);
