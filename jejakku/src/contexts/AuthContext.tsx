@@ -37,7 +37,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           setSession(currentSession);
           setUser(currentSession?.user ?? null);
         }
-      } catch (err) {
+      } catch {
         if (isMounted) {
           setSession(null);
           setUser(null);

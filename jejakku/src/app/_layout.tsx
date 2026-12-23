@@ -22,7 +22,7 @@ function RouteGuard() {
     } else if (user && inAuthGroup) {
       router.replace('/');
     }
-  }, [user, isLoading, segments]);
+  }, [user, isLoading, segments, router]);
 
   if (isLoading) {
     return (
