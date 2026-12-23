@@ -3,6 +3,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider } from '../contexts/AuthContext';
+import { NotificationProvider } from '../contexts/NotificationContext';
 import { useAuth } from '../hooks/useAuth';
 import { colors } from '../constants/colors';
 
@@ -53,7 +54,9 @@ function RouteGuard() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RouteGuard />
+      <NotificationProvider>
+        <RouteGuard />
+      </NotificationProvider>
     </AuthProvider>
   );
 }

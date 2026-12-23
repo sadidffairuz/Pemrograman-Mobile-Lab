@@ -10,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import BottomNav from '../components/BottomNav';
+import NotificationBellButton from '../components/NotificationBellButton';
 import { colors } from '../constants/colors';
 import { listLocations } from '../services/databaseService';
 import type { SavedLocation } from '../types/location';
@@ -47,6 +48,7 @@ export default function HomeScreen() {
           <Text style={styles.brand}>
             jejakku<Text style={{ color: colors.accent }}>.</Text>
           </Text>
+          <NotificationBellButton />
         </View>
         <Text style={styles.eyebrow}>RUANG KECIL UNTUK CERITAMU</Text>
         <Text style={styles.heading}>{greeting()} 👋</Text>
@@ -91,6 +93,7 @@ export default function HomeScreen() {
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.textLight} />
         </Pressable>
+
         <Pressable
           style={styles.actionCard}
           onPress={() => router.push('/tracking')}

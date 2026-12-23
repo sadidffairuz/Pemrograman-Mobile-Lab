@@ -58,10 +58,18 @@ export default function TrackingScreen() {
     Alert.alert('Perjalanan selesai', 'Sesi perjalanan telah ditutup.');
   };
 
+  const kembali = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
+
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable onPress={() => router.back()} style={styles.back}>
+        <Pressable onPress={kembali} style={styles.back}>
           <Ionicons name="arrow-back" size={21} color={colors.text} />
         </Pressable>
         <Text style={styles.eyebrow}>MODE OTOMATIS</Text>
