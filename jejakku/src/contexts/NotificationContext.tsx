@@ -14,6 +14,7 @@ import { useNotificationObserver } from '../hooks/useNotificationObserver';
 import {
   cancelSpecificNotification,
   clearAllNotifications,
+  dismissTrackingNotification,
   DEFAULT_DELAY_SECONDS,
   ensureLocalNotificationReady,
   getPendingScheduledNotifications,
@@ -77,6 +78,11 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       return [entry, ...previous].slice(0, MAX_LOG_ENTRIES);
     });
     setUnreadCount((previous) => previous + 1);
+  }, []);
+
+  // Hapus notifikasi status yang tertinggal jika aplikasi sebelumnya ditutup paksa
+  useEffect(() => {
+    dismissTrackingNotification().catch(() => undefined);
   }, []);
 
   useNotificationObserver({

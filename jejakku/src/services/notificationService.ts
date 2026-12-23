@@ -32,6 +32,7 @@ export const ALLOWED_STATIC_ROUTES: ReadonlySet<string> = new Set<string>([
   '/search',
   '/profile',
   '/notifications',
+  '/tracking-status',
 ]);
 
 //Lokal & terjadwal foreground
@@ -121,6 +122,40 @@ export async function ensureLocalNotificationReady(): Promise<PushPermissionStat
   return 'undetermined';
 }
 
+export const TRACKING_CHANNEL_ID = 'tracking-status';
+export const TRACKING_NOTIFICATION_ID = 'jejakku-tracking-active';
+
+export async function showTrackingNotification(): Promise<void> {
+  if (Platform.OS === 'web') return;
+
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(TRACKING_CHANNEL_ID, {
+      name: 'Status Perekaman Perjalanan',
+      importance: Notifications.AndroidImportance.DEFAULT,
+    });
+  }
+
+  if ((await ensureLocalNotificationReady()) !== 'granted') return;
+
+  await Notifications.scheduleNotificationAsync({
+    identifier: TRACKING_NOTIFICATION_ID,
+    content: {
+      title: 'Perjalanan sedang direkam',
+      body: 'Biarkan Jejakku tetap terbuka. Ketuk untuk melihat status.',
+      data: { screen: '/tracking-status' },
+      sticky: true,
+      autoDismiss: false,
+    },
+  
+    trigger: Platform.OS === 'android' ? { channelId: TRACKING_CHANNEL_ID } : null,
+  });
+}
+
+export async function dismissTrackingNotification(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.dismissNotificationAsync(TRACKING_NOTIFICATION_ID);
+}
+
 // Lokal & terjadwal instan
 export async function scheduleInstantActivityNotification(): Promise<string> {
   const content: Notifications.NotificationContentInput = {
@@ -158,7 +193,7 @@ export async function scheduleDelayedActivityNotification(
       body: `Pengingat ${safeSeconds} detik aktif. Ketuk untuk membuka mode Rekam perjalanan.`,
       sound: true,
       data: {
-        screen: '/trackin',
+        screen: '/tracking',
         message: 'Pengingat tunda pelacakan otomatis',
       },
     },

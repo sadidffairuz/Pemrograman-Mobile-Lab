@@ -16,11 +16,24 @@ import {
 import { watchCoordinates } from '../services/gpsService';
 import { reverseGeocode } from '../services/nominatimService';
 import { distanceInMeters } from '../services/trackingService';
+import {
+  dismissTrackingNotification,
+  showTrackingNotification,
+} from '../services/notificationService';
 
 // Ambang batas penyaringan titik GPS agar database lokal dan kuota Nominatim tetap hemat
 const MIN_TRACK_POINT_METERS = 20;
 const MIN_GEOCODE_METERS = 250;
 const MIN_GEOCODE_INTERVAL_MS = 120_000;
+
+// ID perjalanan yang GPS-nya benar-benar sedang berjalan (null jika tidak ada)
+let recordingJourneyId: number | null = null;
+export const getRecordingJourneyId = () => recordingJourneyId;
+
+function clearRecordingStatus() {
+  recordingJourneyId = null;
+  dismissTrackingNotification().catch(() => undefined);
+}
 
 /**
  * Mengelola state dan aksi pelacakan perjalanan otomatis (`start` & `stop`).
@@ -52,7 +65,10 @@ export function useJourneyTracking() {
     return () => {
       subscription.current?.remove();
       const activeId = journeyIdRef.current;
-      if (activeId != null) finishJourney(activeId).catch(() => undefined);
+      if (activeId != null) {
+        finishJourney(activeId).catch(() => undefined);
+        clearRecordingStatus();
+      }
       journeyIdRef.current = null;
     };
   }, []);
@@ -126,6 +142,16 @@ export function useJourneyTracking() {
         },
         (error) => setMessage(error),
       );
+      // Halaman bisa saja sudah ditutup saat menunggu izin GPS
+      if (journeyIdRef.current === id) {
+        recordingJourneyId = id;
+        showTrackingNotification()
+          .then(() => {
+            // Sesi berakhir saat dialog izin masih terbuka: hapus lagi
+            if (journeyIdRef.current !== id) return dismissTrackingNotification();
+          })
+          .catch(() => undefined);
+      }
     } catch (error) {
       await finishJourney(id);
       journeyIdRef.current = null;
@@ -138,6 +164,7 @@ export function useJourneyTracking() {
   const stop = useCallback(async () => {
     subscription.current?.remove();
     subscription.current = null;
+    clearRecordingStatus();
     if (journeyId != null) await finishJourney(journeyId);
     journeyIdRef.current = null;
     setJourneyId(null);

@@ -56,6 +56,9 @@ function getRouteLabel(route: NotificationRoute): string {
   if (route === '/profile') {
     return 'Profil';
   }
+  if (route === '/tracking-status') {
+    return 'Status Perjalanan';
+  }
   if (route === '/notifications') {
     return 'Notifikasi';
   }

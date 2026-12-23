@@ -6,7 +6,8 @@ export type StaticNotificationRoute =
   | '/timeline'
   | '/search'
   | '/profile'
-  | '/notifications';
+  | '/notifications'
+  | '/tracking-status';
 
 export type NotificationRoute =
   | StaticNotificationRoute
