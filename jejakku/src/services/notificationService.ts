@@ -34,6 +34,7 @@ export const ALLOWED_STATIC_ROUTES: ReadonlySet<string> = new Set<string>([
   '/notifications',
 ]);
 
+//Lokal & terjadwal foreground
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -76,6 +77,7 @@ function formatTriggerSummary(
   return `Terjadwal (${trigger.type})`;
 }
 
+// pendaftaran token push
 export async function ensureAndroidNotificationChannel(): Promise<boolean> {
   if (Platform.OS !== 'android') {
     return true;
@@ -119,6 +121,7 @@ export async function ensureLocalNotificationReady(): Promise<PushPermissionStat
   return 'undetermined';
 }
 
+// Lokal & terjadwal instan
 export async function scheduleInstantActivityNotification(): Promise<string> {
   const content: Notifications.NotificationContentInput = {
     title: 'Waktunya mencatat jejak!',
@@ -136,6 +139,7 @@ export async function scheduleInstantActivityNotification(): Promise<string> {
   });
 }
 
+// Lokal & terjadwal tunda
 export async function scheduleDelayedActivityNotification(
   seconds: number = DEFAULT_DELAY_SECONDS,
 ): Promise<string> {
@@ -154,7 +158,7 @@ export async function scheduleDelayedActivityNotification(
       body: `Pengingat ${safeSeconds} detik aktif. Ketuk untuk membuka mode Rekam perjalanan.`,
       sound: true,
       data: {
-        screen: '/tracking',
+        screen: '/trackin',
         message: 'Pengingat tunda pelacakan otomatis',
       },
     },
@@ -236,6 +240,7 @@ function resolveProjectId(): string | undefined {
   return undefined;
 }
 
+// pendaftaran token push
 export async function registerForPushNotificationsAsync(): Promise<PushRegistrationResult> {
   if (!Device.isDevice) {
     return {
@@ -405,6 +410,7 @@ export function routeToNotificationTarget(
   return resolution;
 }
 
+// Pengujian push jarak jauh
 export function buildSamplePushPayload(
   expoPushToken: string | null,
   screen: string,

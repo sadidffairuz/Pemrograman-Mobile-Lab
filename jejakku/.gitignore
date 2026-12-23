@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Firebase Admin / Service Account secrets
+*-firebase-adminsdk-*.json
+*service-account*.json

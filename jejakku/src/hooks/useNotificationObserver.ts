@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
+import type { Href } from 'expo-router';
 import { useRootNavigationState, useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import {
   extractNotificationPayload,
@@ -11,7 +12,6 @@ import type {
   NotificationLogEntry,
   NotificationRoute,
 } from '../types/notification';
-import type { Href } from 'expo-router';
 
 interface UseNotificationObserverOptions {
   isAuthResolved: boolean;
@@ -50,22 +50,24 @@ export function useNotificationObserver({
   const receivedSubscriptionRef = useRef<Notifications.EventSubscription | null>(null);
   const responseSubscriptionRef = useRef<Notifications.EventSubscription | null>(null);
   const handledResponseIdsRef = useRef<Set<string>>(new Set<string>());
-  const pendingRouteRef = useRef<NotificationRoute | null>(null);
+  const [pendingRoute, setPendingRoute] = useState<NotificationRoute | null>(null);
   const onEventRef = useRef(onNotificationEvent);
-  const canNavigateNowRef = useRef(false);
 
   onEventRef.current = onNotificationEvent;
-  canNavigateNowRef.current = isNavigationReady && isAuthResolved && isAuthenticated;
+
 
   useEffect(() => {
-    if (!canNavigateNowRef.current || !pendingRouteRef.current) {
+    if (!pendingRoute || !isNavigationReady || !isAuthResolved || !isAuthenticated) {
       return;
     }
 
-    const nextRoute = pendingRouteRef.current;
-    pendingRouteRef.current = null;
-    router.push(nextRoute as Href);
-  }, [isNavigationReady, isAuthResolved, isAuthenticated, router]);
+    const timerId = setTimeout(() => {
+      router.navigate(pendingRoute as Href);
+      setPendingRoute(null);
+    }, 0);
+
+    return () => clearTimeout(timerId);
+  }, [pendingRoute, isNavigationReady, isAuthResolved, isAuthenticated, router]);
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -89,13 +91,11 @@ export function useNotificationObserver({
       const entry = createLogEntry(response.notification, lifecycle);
       onEventRef.current(entry);
 
-      if (canNavigateNowRef.current) {
-        router.push(entry.resolvedRoute as Href);
-      } else {
-        pendingRouteRef.current = entry.resolvedRoute;
-      }
+      setPendingRoute(entry.resolvedRoute);
+      Notifications.clearLastNotificationResponseAsync().catch(() => undefined);
     };
 
+    // penerima notifikasi
     Notifications.getLastNotificationResponseAsync()
       .then((response) => {
         handleResponse(response, 'cold-start');
@@ -119,5 +119,5 @@ export function useNotificationObserver({
       receivedSubscriptionRef.current = null;
       responseSubscriptionRef.current = null;
     };
-  }, [router]);
+  }, []);
 }
