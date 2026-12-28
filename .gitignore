@@ -1,0 +1,46 @@
+# Environment variables & rahasia (Wajib)
+.env
+.env.*
+*.env
+!.env.example
+password_project_supabase.md
+
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build folders (jika sewaktu-waktu pakai npx expo prebuild)
+/ios
+/android
+
+# Signing keys & Certificates (EAS / Play Store / App Store)
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+google-services.json
+GoogleService-Info.plist
+
+# Metro & TypeScript
+.metro-health-check*
+*.tsbuildinfo
+
+# Logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+pnpm-debug.*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
