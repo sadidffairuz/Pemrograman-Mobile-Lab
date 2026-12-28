@@ -1,8 +1,4 @@
-/**
- * Custom hook untuk mengelola siklus hidup pelacakan perjalanan otomatis:
- * memulai/mengakhiri sesi di SQLite, menyaring noise GPS, dan melakukan
- * reverse geocoding berkala ke OpenStreetMap Nominatim.
- */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LocationSubscription } from 'expo-location';
 import type { Coordinates } from '../types/location';
@@ -21,12 +17,12 @@ import {
   showTrackingNotification,
 } from '../services/notificationService';
 
-// Ambang batas penyaringan titik GPS agar database lokal dan kuota Nominatim tetap hemat
+
 const MIN_TRACK_POINT_METERS = 20;
 const MIN_GEOCODE_METERS = 250;
 const MIN_GEOCODE_INTERVAL_MS = 120_000;
 
-// ID perjalanan yang GPS-nya benar-benar sedang berjalan (null jika tidak ada)
+
 let recordingJourneyId: number | null = null;
 export const getRecordingJourneyId = () => recordingJourneyId;
 
@@ -35,9 +31,7 @@ function clearRecordingStatus() {
   dismissTrackingNotification().catch(() => undefined);
 }
 
-/**
- * Mengelola state dan aksi pelacakan perjalanan otomatis (`start` & `stop`).
- */
+
 export function useJourneyTracking() {
   const [journeyId, setJourneyId] = useState<number | null>(null);
   const [isTracking, setIsTracking] = useState(false);

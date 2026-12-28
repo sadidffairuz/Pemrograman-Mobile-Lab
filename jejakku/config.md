@@ -1,4 +1,4 @@
-/** Halaman Status Perjalanan (`/tracking-status`), tujuan ketukan notifikasi. */
+
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
@@ -32,7 +32,6 @@ export default function TrackingStatusScreen() {
     });
   }, []);
 
-  // Muat saat halaman dibuka, lalu perbarui tiap 5 detik
   useFocusEffect(
     useCallback(() => {
       const refresh = () => load().catch(() => undefined);
