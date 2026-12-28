@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
-import { AuthProvider } from '../contexts/AuthContext';
-import { NotificationProvider } from '../contexts/NotificationContext';
-import { useAuth } from '../hooks/useAuth';
-import { colors } from '../constants/colors';
+import { AuthProvider } from '../features/auth/contexts/AuthContext';
+import { NotificationProvider } from '../features/notifications/contexts/NotificationContext';
+import { useAuth } from '../features/auth/hooks/useAuth';
+import { colors } from '../shared/constants/colors';
 
 function RouteGuard() {
   const { user, isLoading } = useAuth();
