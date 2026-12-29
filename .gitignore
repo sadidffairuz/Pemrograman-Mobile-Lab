@@ -25,7 +25,6 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 *.orig.*
-google-services.json
 GoogleService-Info.plist
 
 # Metro & TypeScript
