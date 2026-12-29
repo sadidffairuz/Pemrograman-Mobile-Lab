@@ -17,7 +17,6 @@ interface ScreenLayoutProps {
   children: ReactNode;
 }
 
-/** Kerangka halaman turunan: jarak aman, tombol kembali, judul, dan isi. */
 export default function ScreenLayout({ title, children }: ScreenLayoutProps) {
   const router = useRouter();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));

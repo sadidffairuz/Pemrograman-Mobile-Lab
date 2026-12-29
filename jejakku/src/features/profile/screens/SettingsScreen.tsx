@@ -19,7 +19,6 @@ export default function SettingsScreen() {
 
   useFocusEffect(check);
 
-  // Periksa lagi setelah user kembali dari pengaturan HP
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
       if (state === 'active') check();

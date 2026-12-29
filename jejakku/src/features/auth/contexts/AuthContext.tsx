@@ -68,7 +68,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const signIn = async (credentials: LoginCredentials) => {
-    setIsLoading(true);
     setError(null);
     try {
       const data = await authService.signIn(credentials);
@@ -80,13 +79,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         err instanceof Error ? err.message : 'Gagal masuk ke akun.';
       setError(message);
       return { success: false, error: message };
-    } finally {
-      setIsLoading(false);
     }
   };
 
   const signUp = async (credentials: SignUpCredentials) => {
-    setIsLoading(true);
     setError(null);
     try {
       const data = await authService.signUp(credentials);
@@ -98,8 +94,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         err instanceof Error ? err.message : 'Gagal mendaftar akun.';
       setError(message);
       return { success: false, error: message };
-    } finally {
-      setIsLoading(false);
     }
   };
 

@@ -25,7 +25,6 @@ export const authService = {
     return data;
   },
 
-  // Sandi lama diperiksa dulu dengan login ulang, baru sandi diganti
   changePassword: async (
     email: string,
     currentPassword: string,
