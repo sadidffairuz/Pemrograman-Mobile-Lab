@@ -53,8 +53,9 @@ export function useNotificationObserver({
   const [pendingRoute, setPendingRoute] = useState<NotificationRoute | null>(null);
   const onEventRef = useRef(onNotificationEvent);
 
-  onEventRef.current = onNotificationEvent;
-
+  useEffect(() => {
+    onEventRef.current = onNotificationEvent;
+  }, [onNotificationEvent]);
 
   useEffect(() => {
     if (!pendingRoute || !isNavigationReady || !isAuthResolved || !isAuthenticated) {

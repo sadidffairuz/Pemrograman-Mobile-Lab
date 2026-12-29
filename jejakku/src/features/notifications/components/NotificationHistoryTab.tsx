@@ -1,25 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import EmptyState from '../../../shared/components/EmptyState';
 import { colors } from '../../../shared/constants/colors';
 import { useNotifications } from '../contexts/NotificationContext';
 import { routeToNotificationTarget } from '../services/notificationService';
 import type {
-  NotificationLifecycleState,
   NotificationRoute,
 } from '../types/notification';
 import {
   notificationSharedStyles,
   notificationTints,
 } from './notificationStyles';
-
-const LIFECYCLE_DESCRIPTIONS: Record<NotificationLifecycleState, string> = {
-  foreground: 'Saat aplikasi terbuka (foreground)',
-  background: 'Dari latar belakang (background)',
-  'cold-start': 'Saat aplikasi baru dimulai (cold-start)',
-};
 
 function formatShortTime(isoString: string): string {
   const parsedDate = new Date(isoString);
@@ -68,12 +60,6 @@ function getRouteLabel(route: NotificationRoute): string {
 export default function NotificationHistoryTab() {
   const router = useRouter();
   const { notificationLogs, clearNotificationLogs } = useNotifications();
-  const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
-
-  const handleToggleDetails = (logId: string) => {
-    setExpandedLogId((current) => (current === logId ? null : logId));
-  };
-
   return (
     <View>
       <View style={styles.headerRow}>
@@ -94,14 +80,12 @@ export default function NotificationHistoryTab() {
         />
       ) : (
         notificationLogs.map((entry) => {
-          const isExpanded = expandedLogId === entry.id;
           return (
             <Pressable
               key={entry.id}
               style={styles.logCard}
-              onPress={() => handleToggleDetails(entry.id)}
+              onPress={() => routeToNotificationTarget(router, entry.payload)}
               accessibilityRole="button"
-              accessibilityState={{ expanded: isExpanded }}
             >
               <View style={styles.topRow}>
                 <View style={styles.iconWrap}>
@@ -132,7 +116,7 @@ export default function NotificationHistoryTab() {
                       Tujuan: {getRouteLabel(entry.resolvedRoute)}
                     </Text>
                     <Ionicons
-                      name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                      name="chevron-forward"
                       size={15}
                       color={colors.textLight}
                     />
@@ -140,38 +124,6 @@ export default function NotificationHistoryTab() {
                 </View>
               </View>
 
-              {isExpanded && (
-                <View style={styles.detailsBox}>
-                  <Text style={styles.detailHeading}>Detail Teknis</Text>
-                  <Text style={styles.detailLine}>
-                    Sumber: {LIFECYCLE_DESCRIPTIONS[entry.lifecycle]}
-                  </Text>
-                  <Text style={styles.detailLine}>
-                    Rute: {entry.resolvedRoute}
-                    {entry.usedFallback ? ' (fallback ke Beranda)' : ''}
-                  </Text>
-                  <View style={styles.payloadBox}>
-                    <Text style={styles.payloadText} selectable>
-                      {JSON.stringify(entry.payload)}
-                    </Text>
-                  </View>
-                  <Pressable
-                    style={styles.openButton}
-                    onPress={() =>
-                      routeToNotificationTarget(router, entry.payload)
-                    }
-                  >
-                    <Text style={styles.openButtonText}>
-                      Buka Halaman Tujuan
-                    </Text>
-                    <Ionicons
-                      name="arrow-forward"
-                      size={14}
-                      color={colors.primary}
-                    />
-                  </Pressable>
-                </View>
-              )}
             </Pressable>
           );
         })
@@ -247,47 +199,6 @@ const styles = StyleSheet.create({
   routeLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: colors.primary,
-  },
-  detailsBox: {
-    marginTop: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  detailHeading: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: colors.text,
-    marginBottom: 4,
-  },
-  detailLine: {
-    fontSize: 11,
-    color: colors.textSecondary,
-    lineHeight: 16,
-  },
-  payloadBox: {
-    backgroundColor: colors.background,
-    borderRadius: 10,
-    padding: 9,
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  payloadText: {
-    fontSize: 10,
-    color: colors.textSecondary,
-  },
-  openButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 5,
-    marginTop: 10,
-  },
-  openButtonText: {
-    fontSize: 12,
-    fontWeight: '800',
     color: colors.primary,
   },
 });

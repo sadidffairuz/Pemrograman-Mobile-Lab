@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import type { Href } from 'expo-router';
 import { Platform } from 'react-native';
 import { colors } from '../../../shared/constants/colors';
@@ -18,8 +19,6 @@ export const ANDROID_DEFAULT_CHANNEL_ID = 'default';
 export const ANDROID_CHANNEL_NAME = 'Pengingat Perjalanan Jejakku';
 export const DEFAULT_FALLBACK_ROUTE: StaticNotificationRoute = '/';
 export const DEFAULT_DELAY_SECONDS = 5;
-export const EXPO_PUSH_ENDPOINT = 'https://exp.host/--/api/v2/push/send';
-export const EXPO_PUSH_TOOL_URL = 'https://expo.dev/notifications';
 export const DAILY_REMINDER_DEFAULT_HOUR = 8;
 export const DAILY_REMINDER_DEFAULT_MINUTE = 0;
 
@@ -87,7 +86,7 @@ export async function ensureAndroidNotificationChannel(): Promise<boolean> {
   try {
     await Notifications.setNotificationChannelAsync(ANDROID_DEFAULT_CHANNEL_ID, {
       name: ANDROID_CHANNEL_NAME,
-      importance: Notifications.AndroidImportance.MAX,
+      importance: AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: colors.primary,
       sound: 'default',
@@ -131,7 +130,7 @@ export async function showTrackingNotification(): Promise<void> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(TRACKING_CHANNEL_ID, {
       name: 'Status Perekaman Perjalanan',
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: AndroidImportance.DEFAULT,
     });
   }
 
@@ -443,28 +442,4 @@ export function routeToNotificationTarget(
   const resolution = resolveNotificationTarget(payload);
   router.push(resolution.href as Href);
   return resolution;
-}
-
-// Pengujian push jarak jauh
-export function buildSamplePushPayload(
-  expoPushToken: string | null,
-  screen: string,
-  activityId?: string,
-): Record<string, unknown> {
-  const dataPayload: Record<string, string> = {
-    screen,
-    message: 'Uji push jarak jauh Jejakku',
-  };
-
-  if (activityId && activityId.trim().length > 0) {
-    dataPayload.activityId = activityId.trim();
-  }
-
-  return {
-    to: expoPushToken ?? 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]',
-    title: 'Pembaruan Perjalanan Jejakku',
-    body: 'Ketuk notifikasi ini untuk membuka halaman tujuan di aplikasi.',
-    sound: 'default',
-    data: dataPayload,
-  };
 }

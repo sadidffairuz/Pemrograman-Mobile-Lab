@@ -13,7 +13,6 @@ import { useNotifications } from '../contexts/NotificationContext';
 import {
   DAILY_REMINDER_DEFAULT_HOUR,
   DAILY_REMINDER_DEFAULT_MINUTE,
-  DEFAULT_DELAY_SECONDS,
 } from '../services/notificationService';
 import {
   notificationSharedStyles,
@@ -48,8 +47,6 @@ export default function RemindersTab({ onFeedback }: RemindersTabProps) {
   const {
     lastScheduledNotificationId,
     pendingNotifications,
-    sendInstantNotification,
-    sendDelayedNotification,
     scheduleDailyReminder,
     cancelNotificationById,
     clearAllScheduledAndTray,
@@ -94,52 +91,6 @@ export default function RemindersTab({ onFeedback }: RemindersTabProps) {
         error instanceof Error
           ? error.message
           : 'Gagal menyimpan pengingat harian.',
-      );
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  const handleSendNow = async () => {
-    setIsBusy(true);
-    onFeedback(null);
-    try {
-      const scheduledId = await sendInstantNotification();
-      if (!scheduledId) {
-        Alert.alert(
-          'Izin Diperlukan',
-          'Aktifkan izin notifikasi pada perangkat untuk mengirim pengingat.',
-        );
-        return;
-      }
-      onFeedback('Pengingat instan berhasil dikirim.');
-    } catch (error) {
-      Alert.alert(
-        'Gagal Mengirim',
-        error instanceof Error ? error.message : 'Terjadi kesalahan.',
-      );
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  const handleSendDelayed = async () => {
-    setIsBusy(true);
-    onFeedback(null);
-    try {
-      const scheduledId = await sendDelayedNotification(DEFAULT_DELAY_SECONDS);
-      if (!scheduledId) {
-        Alert.alert(
-          'Izin Diperlukan',
-          'Aktifkan izin notifikasi untuk menjadwalkan pengingat.',
-        );
-        return;
-      }
-      onFeedback(`Pengingat akan muncul dalam ${DEFAULT_DELAY_SECONDS} detik.`);
-    } catch (error) {
-      Alert.alert(
-        'Gagal Menjadwalkan',
-        error instanceof Error ? error.message : 'Terjadi kesalahan.',
       );
     } finally {
       setIsBusy(false);

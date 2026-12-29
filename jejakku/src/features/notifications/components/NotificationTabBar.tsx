@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../../shared/constants/colors';
 import { notificationTints } from './notificationStyles';
 
-export type NotificationTabKey = 'inbox' | 'reminders' | 'settings';
+export type NotificationTabKey = 'inbox' | 'reminders';
 
 interface NotificationTabBarProps {
   activeTab: NotificationTabKey;
@@ -11,10 +11,9 @@ interface NotificationTabBarProps {
   remindersBadgeCount?: number;
 }
 
-const TAB_ITEMS: ReadonlyArray<{ key: NotificationTabKey; label: string }> = [
+const TAB_ITEMS: readonly { key: NotificationTabKey; label: string }[] = [
   { key: 'inbox', label: 'Masuk' },
   { key: 'reminders', label: 'Pengingat' },
-  { key: 'settings', label: 'Pengaturan' },
 ];
 
 export default function NotificationTabBar({

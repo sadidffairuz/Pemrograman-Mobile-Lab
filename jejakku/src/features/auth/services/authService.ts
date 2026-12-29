@@ -25,6 +25,21 @@ export const authService = {
     return data;
   },
 
+  // Sandi lama diperiksa dulu dengan login ulang, baru sandi diganti
+  changePassword: async (
+    email: string,
+    currentPassword: string,
+    newPassword: string,
+  ) => {
+    const check = await supabase.auth.signInWithPassword({
+      email,
+      password: currentPassword,
+    });
+    if (check.error) throw new Error('Sandi lama salah atau koneksi bermasalah.');
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+  },
+
   signOut: async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;

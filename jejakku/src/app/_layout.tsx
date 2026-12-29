@@ -41,11 +41,22 @@ function RouteGuard() {
 
   return (
     <>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-        }}
-      />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="about" />
+        <Stack.Screen name="activity/[id]" />
+        <Stack.Screen name="change-password" />
+        <Stack.Screen name="index" />
+        <Stack.Screen name="login" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="record" />
+        <Stack.Screen name="search" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="stats" />
+        <Stack.Screen name="timeline" />
+        <Stack.Screen name="tracking" />
+        <Stack.Screen name="tracking-status" />
+      </Stack>
       <StatusBar style="dark" />
     </>
   );

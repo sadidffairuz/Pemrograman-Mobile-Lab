@@ -98,9 +98,26 @@ export default function ProfileScreen() {
         <View style={styles.menuCard}>
           <Pressable
             style={styles.menuItem}
-            onPress={() =>
-              dialogService.alert('Keamanan Akun', 'akun kamu terlindungi')
-            }
+            onPress={() => router.push('/settings')}
+          >
+            <View style={styles.menuIcon}>
+              <Ionicons
+                name="settings-outline"
+                size={18}
+                color={colors.primary}
+              />
+            </View>
+            <Text style={styles.menuTitle}>Pengaturan</Text>
+            <Ionicons
+              name="chevron-forward"
+              size={16}
+              color={colors.textLight}
+            />
+          </Pressable>
+
+          <Pressable
+            style={styles.menuItem}
+            onPress={() => router.push('/change-password')}
           >
             <View style={styles.menuIcon}>
               <Ionicons
@@ -119,12 +136,7 @@ export default function ProfileScreen() {
 
           <Pressable
             style={styles.menuItem}
-            onPress={() =>
-              dialogService.alert(
-                'Tentang Jejakku',
-                'Jejakku v1.4.0 — Aplikasi Jurnal Perjalanan Cerdas. Praktikum Pemrograman Mobile Modul 4.',
-              )
-            }
+            onPress={() => router.push('/about')}
           >
             <View style={styles.menuIcon}>
               <Ionicons

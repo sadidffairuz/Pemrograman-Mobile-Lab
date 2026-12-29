@@ -43,7 +43,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   const { user, isLoading: isAuthLoading } = useAuth();
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
   const [permissionStatus, setPermissionStatus] =
-    useState<PushPermissionState>('undetermined');
+    useState<PushPermissionState>(
+    Platform.OS === 'web' ? 'unavailable' : 'undetermined',
+  );
   const [isPhysicalDevice] = useState<boolean>(() => Boolean(Device.isDevice));
   const [channelConfigured, setChannelConfigured] = useState<boolean>(
     Platform.OS !== 'android',
@@ -92,10 +94,11 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   });
 
   useEffect(() => {
-    refreshPendingNotifications();
+    getPendingScheduledNotifications()
+      .then(setPendingNotifications)
+      .catch(() => setPendingNotifications([]));
 
     if (Platform.OS === 'web') {
-      setPermissionStatus('unavailable');
       return;
     }
 
@@ -110,7 +113,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       })
       .catch(() => undefined);
-  }, [refreshPendingNotifications]);
+  }, []);
 
   const registerForPush = useCallback(async (): Promise<PushRegistrationResult> => {
     setIsRegistering(true);

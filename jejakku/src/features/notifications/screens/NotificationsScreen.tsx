@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   Pressable,
@@ -14,13 +14,13 @@ import NotificationTabBar, {
   type NotificationTabKey,
 } from '../components/NotificationTabBar';
 import { notificationTints } from '../components/notificationStyles';
-import PushSettingsTab from '../components/PushSettingsTab';
 import RemindersTab from '../components/RemindersTab';
 import { colors } from '../../../shared/constants/colors';
 import { useNotifications } from '../contexts/NotificationContext';
 
 export default function NotificationsScreen() {
   const router = useRouter();
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
   const {
     pendingNotifications,
     unreadCount,
@@ -28,7 +28,9 @@ export default function NotificationsScreen() {
     refreshPendingNotifications,
   } = useNotifications();
 
-  const [activeTab, setActiveTab] = useState<NotificationTabKey>('inbox');
+  const [activeTab, setActiveTab] = useState<NotificationTabKey>(
+    tab === 'reminders' ? 'reminders' : 'inbox',
+  );
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   useFocusEffect(
@@ -97,9 +99,6 @@ export default function NotificationsScreen() {
         {activeTab === 'inbox' && <NotificationHistoryTab />}
         {activeTab === 'reminders' && (
           <RemindersTab onFeedback={setFeedbackMessage} />
-        )}
-        {activeTab === 'settings' && (
-          <PushSettingsTab onFeedback={setFeedbackMessage} />
         )}
       </ScrollView>
     </SafeAreaView>
